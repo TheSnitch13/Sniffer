@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.image.Image?>
+<?import javafx.scene.image.ImageView?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.Pane?>
+<?import javafx.scene.layout.StackPane?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="1200.0" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.sniffersnitch.controllers.MainMenuController">
+
+   <children>
+
+      <!-- PANEL IZQUIERDO -->
+      <Pane prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: #90bbc6;">
+
+         <children>
+
+            <ImageView fitHeight="540.0" fitWidth="270.0" layoutX="15.0" layoutY="75.0" pickOnBounds="true" preserveRatio="true">
+
+               <image>
+                  <Image url="@../images/Sniffer.png" />
+               </image>
+
+            </ImageView>
+
+
+
+         </children>
+
+      </Pane>
+
+      <!-- PANEL DINÁMICO -->
+      <StackPane fx:id="contentPane" layoutX="300.0" prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #e8e9c5;" />
+
+      <!-- BORDES -->
+      <Separator layoutX="1190.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
+      <Separator layoutY="0.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
+      <Separator layoutX="290.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
+      <Separator layoutY="590.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #757a77;" />
+      <Separator layoutY="0.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #757a77;" />
+
+   </children>
+
+</AnchorPane>
