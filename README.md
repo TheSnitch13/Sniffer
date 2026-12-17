@@ -1,4 +1,4 @@
-```markdown
+
 # 🐱‍💻 SNIFFER-Snitch
 
 **SNIFFER-Snitch** es una aplicación de escritorio para el análisis y monitoreo de tráfico de red, construida con **Java**, **JavaFX** y **Pcap4J**. Permite capturar paquetes en tiempo real desde la interfaz de red, desglosar cabeceras de protocolos clave, exportar capturas en formato estándar `.pcap` y abrir archivos guardados para su inspección offline.
