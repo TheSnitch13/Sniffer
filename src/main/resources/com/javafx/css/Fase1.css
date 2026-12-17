@@ -1,0 +1,51 @@
+
+/* BOTONES */
+.button {
+
+    /* Colores */
+    -fx-background-color:  #5a6b7c;
+    -fx-text-fill: #e5e5e5;
+
+    /* Tamaño */
+    -fx-font-size: 28px;
+    -fx-font-weight: bold;
+
+    /* Bordes redondeados */
+    -fx-background-radius: 15;
+    -fx-border-radius: 15;
+
+    /* Padding */
+    -fx-padding: 10 20 10 20;
+
+    /* Cursor */
+    -fx-cursor: hand;
+
+    /* Transición visual suave */
+    -fx-effect: dropshadow(
+        gaussian,
+        rgba(0,0,0,0.25),
+        6,
+        0.2,
+        0,
+        2
+    );
+}
+
+/* HOVER */
+.button:hover {
+
+    -fx-background-color:  #5a6b7c;
+    -fx-text-fill: #b7e5ca;
+}
+
+/* BOTÓN PRESIONADO */
+.button:pressed {
+
+    -fx-background-color:  #5a6b7c;
+    -fx-scale-x: 0.98;
+    -fx-scale-y: 0.98;
+}
+
+.regresar-button:hover {
+    -fx-text-fill: #f8f8f8;
+}

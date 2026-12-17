@@ -1,0 +1,92 @@
+/* 1. CUANDO LA TABLA TIENE EL FOCO: Resaltado de fila seleccionada */
+.table-view:focused .table-row-cell:filled:selected {
+    -fx-background-color: #005577; /* Azul eléctrico de alto contraste */
+}
+
+.table-view:focused .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #00fffa; /* Texto blanco brillante */
+    -fx-font-weight: bold;
+}
+
+/* 2. CRÍTICO: CUANDO LA TABLA PIERDE EL FOCO (Diste clic en un botón) */
+/* Esto evita que la fila seleccionada se apague o se vuelva gris opaco */
+.table-view .table-row-cell:filled:selected {
+    -fx-background-color: #004466; /* Un tono un poco más oscuro para denotar pérdida de foco, pero muy legible */
+}
+
+.table-view .table-row-cell:filled:selected .table-cell {
+    -fx-text-fill: #00fffa; /* Cyan neón para que brille aunque no estés tocando la tabla */
+    -fx-font-weight: bold;
+}
+
+/* 3. Color de texto general para las celdas normales (No seleccionadas) */
+.table-view .table-cell {
+    -fx-text-fill: #ffffff;
+}
+
+/* 4. Líneas de la cuadrícula sutiles para no perderse en la oscuridad */
+.table-view .table-row-cell {
+    -fx-background-color: #121212;
+    -fx-border-color: #1e1e1e transparent transparent transparent;
+}
+.table-view .table-row-cell:odd {
+    -fx-background-color: #0a0a0a;
+}
+/* ==========================================================================
+   CONFIGURACIÓN GLOBAL PARA TODAS LAS BARRAS DE DESPLAZAMIENTO (TABLAS Y TEXTAREAS)
+   ========================================================================== */
+
+/* 1. CONTENEDOR PRINCIPAL DE LA BARRA (Vertical y Horizontal) */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #111111 !important; /* Fondo de la pista en negro/gris muy oscuro */
+}
+
+/* Ajuste de grosores */
+.scroll-bar:vertical {
+    -fx-width: 12px !important;
+}
+.scroll-bar:horizontal {
+    -fx-height: 12px !important;
+}
+
+/* 2. LAS PISTAS INTERNAS (Track) */
+.scroll-bar .track {
+    -fx-background-color: #111111 !important;
+}
+
+/* 3. EL BLOQUE DESLIZABLE (Thumb) */
+.scroll-bar .thumb {
+    -fx-background-color: #333333 !important; /* Gris metálico oscuro estándar */
+    -fx-background-radius: 6px !important;    /* Redondeado elegante */
+    -fx-background-insets: 2px !important;
+}
+
+/* Cuando el usuario pasa el mouse por encima del bloque */
+.scroll-bar .thumb:hover {
+    -fx-background-color: #444444 !important; /* Se ilumina sutilmente */
+}
+
+/* Cuando arrastras el scroll (Efecto Hacker en Azul Eléctrico) */
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #005577 !important;
+}
+
+/* 4. QUITAR LOS BOTONES DE FLECHAS EN LAS ESQUINAS */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent !important;
+    -fx-padding: 0 !important;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " " !important;
+    -fx-padding: 0 !important;
+}
+
+/* 5. PARCHES DE INTERSECCIÓN (Esquinas grises/blancas de JavaFX) */
+.table-view .scroll-bar-corner,
+.scroll-pane .corner {
+    -fx-background-color: #111111 !important;
+}

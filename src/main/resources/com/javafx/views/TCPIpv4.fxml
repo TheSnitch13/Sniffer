@@ -1,0 +1,132 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #0b0b0f;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.sniffersnitch.controllers.TcpDetailController">
+   <children>
+      <Label layoutX="276.0" layoutY="10.0" style="-fx-text-fill: #00FF00;" text="TCP">
+         <font>
+            <Font name="Times New Roman Bold" size="24.0" />
+         </font>
+      </Label>
+      <HBox layoutX="50.0" layoutY="50.0" prefHeight="300.0" prefWidth="500.0" style="-fx-background-color: #1f2120;">
+         <children>
+            <VBox alignment="CENTER" prefHeight="300.0" prefWidth="250.0">
+               <children>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Puerto de Origen">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Puerto de Destino">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Número de Secuencia">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Número de Acuse de Recibo">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Banderas de Control Flags">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+                  <Label style="-fx-text-fill: #f5f5f5;" text="Tamaño de Ventana">
+                     <font>
+                        <Font name="Times New Roman Bold" size="18.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="30.0" />
+                     </padding>
+                  </Label>
+               </children>
+            </VBox>
+            <VBox alignment="CENTER" prefHeight="200.0" prefWidth="250.0">
+               <children>
+                  <Label fx:id="lblTcpSourcePort" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+                  <Label fx:id="lblTcpDestPort" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+                  <Label fx:id="lblTcpSequence" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+                  <Label fx:id="lblTcpAck" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+                  <Label fx:id="lblTcpFlags" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+                  <Label fx:id="lblTcpWindow" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                     <font>
+                        <Font name="Times New Roman Italic" size="14.0" />
+                     </font>
+                     <padding>
+                        <Insets bottom="35.0" />
+                     </padding>
+                  </Label>
+               </children>
+            </VBox>
+         </children>
+      </HBox>
+      <Button fx:id="lblTcpFlagsInfo" layoutX="550.0" layoutY="255.0" mnemonicParsing="false" onAction="#handleFlagsInfoClick" prefHeight="26.0" prefWidth="22.0" style="-fx-background-color: #5a6b7c; -fx-text-fill: white; -fx-cursor: hand;" text="i">
+         <font>
+            <Font name="Times New Roman Bold Italic" size="14.0" />
+         </font>
+      </Button>
+   </children>
+</AnchorPane>
