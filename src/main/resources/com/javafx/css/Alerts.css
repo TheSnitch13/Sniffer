@@ -1,0 +1,45 @@
+/* ==========================================================================
+   ESTILO OSCURO PARA VENTANAS EMERGENTES (ALERTAS Y DIÁLOGOS NATIVOS)
+   ========================================================================== */
+
+/* Contenedor principal del diálogo */
+.dialog-pane {
+    -fx-background-color: #000000 !important; /* Fondo negro absoluto */
+    -fx-border-color: #333333 !important;      /* Borde gris oscuro minimalista */
+    -fx-border-width: 1px !important;
+}
+
+/* Encabezado e hilos de texto principales */
+.dialog-pane .header-panel,
+.dialog-pane:header .header-panel .label,
+.dialog-pane .content {
+    -fx-background-color: #000000 !important;
+    -fx-text-fill: #00FF00 !important;         /* Texto principal en verde neón */
+    -fx-font-family: "Times New Roman", monospace;
+}
+
+/* El texto descriptivo interno del mensaje */
+.dialog-pane .content .label {
+    -fx-text-fill: #ffffff !important;         /* Detalles y listas en blanco puro */
+    -fx-font-family: "Consolas", monospace;     /* Tipografía estilo terminal */
+    -fx-font-size: 13px !important;
+}
+
+/* Barra inferior donde se posicionan los botones */
+.dialog-pane .button-bar {
+    -fx-background-color: #0c0c0c !important;
+}
+
+/* Estilo para los botones internos (Aceptar, Cancelar, etc.) */
+.dialog-pane .button {
+    -fx-background-color: #222222 !important;
+    -fx-text-fill: #ffffff !important;
+    -fx-border-color: #444444 !important;
+    -fx-background-radius: 4 !important;
+    -fx-border-radius: 4 !important;
+}
+
+.dialog-pane .button:hover {
+    -fx-background-color: #005577 !important; /* Se ilumina en azul al pasar el mouse */
+    -fx-text-fill: #ffffff !important;
+}

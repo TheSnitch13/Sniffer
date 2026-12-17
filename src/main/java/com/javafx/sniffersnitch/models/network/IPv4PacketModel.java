@@ -2,6 +2,8 @@ package com.javafx.sniffersnitch.models.network;
 
 public class IPv4PacketModel extends NetworkPacket {
 
+    private final org.pcap4j.packet.Packet originalPacket; // <-- Atributo para respaldar el paquete original
+
     /* =========================
        GENERAL & CAPA 2 (ETHERNET)
     ========================= */
@@ -45,7 +47,8 @@ public class IPv4PacketModel extends NetworkPacket {
             int ttl,
             int protocolNumber,
             String checksum,
-            String optionsAndPadding
+            String optionsAndPadding,
+            org.pcap4j.packet.Packet originalPacket // <-- Parámetro agregado al final del constructor
     ) {
         super(totalLength, timestamp, hexDump);
 
@@ -64,6 +67,7 @@ public class IPv4PacketModel extends NetworkPacket {
         this.protocolNumber = protocolNumber;
         this.checksum = checksum;
         this.optionsAndPadding = optionsAndPadding;
+        this.originalPacket = originalPacket; // <-- Guardamos la referencia física del paquete
 
         // Extraemos dinámicamente las MACs a partir del volcado de bytes original
         String[] macs = extractMacsFromHexDump(hexDump);
@@ -79,18 +83,23 @@ public class IPv4PacketModel extends NetworkPacket {
         if (rawHex == null || rawHex.strip().isEmpty()) return resultado;
 
         try {
-            // Limpiamos saltos de línea y separamos por espacios individuales
             String limpia = rawHex.replaceAll("[\\r\\n]+", " ").trim();
             String[] tokens = limpia.split("\\s+");
 
             if (tokens.length >= 12) {
-                // El estándar Ethernet dicta: primeros 6 bytes = Destino, siguientes 6 bytes = Origen
                 resultado[0] = String.format("%s:%s:%s:%s:%s:%s", tokens[0], tokens[1], tokens[2], tokens[3], tokens[4], tokens[5]).toUpperCase();
                 resultado[1] = String.format("%s:%s:%s:%s:%s:%s", tokens[6], tokens[7], tokens[8], tokens[9], tokens[10], tokens[11]).toUpperCase();
             }
         } catch (Exception ignored) {}
 
         return resultado;
+    }
+
+    /* =========================
+       GETTER DEL PAQUETE ORIGINAL (NUEVO)
+    ========================= */
+    public org.pcap4j.packet.Packet getOriginalPacket() {
+        return originalPacket;
     }
 
     /* =========================
@@ -122,7 +131,6 @@ public class IPv4PacketModel extends NetworkPacket {
     public String getChecksum() { return checksum; }
     public String getOptionsAndPadding() { return optionsAndPadding; }
 
-
     /* =========================================================================
        NUEVA IMPLEMENTACIÓN INTELIGENTE: EXTRAE TCP DESDE LOS BYTES DEL DUMP
        ========================================================================= */
@@ -136,28 +144,81 @@ public class IPv4PacketModel extends NetworkPacket {
             String limpia = rawHex.replaceAll("[\\r\\n]+", " ").trim();
             String[] tokens = limpia.split("\\s+");
 
-            // Validamos que tengamos suficientes bytes en el dump para llegar a la ventana
             if (tokens.length >= 50) {
                 int srcPort = Integer.parseInt(tokens[34] + tokens[35], 16);
                 int dstPort = Integer.parseInt(tokens[36] + tokens[37], 16);
                 long seqNum = Long.parseLong(tokens[38] + tokens[39] + tokens[40] + tokens[41], 16);
                 long ackNum = Long.parseLong(tokens[42] + tokens[43] + tokens[44] + tokens[45], 16);
 
-                // EXTRAER BANDERAS: El campo completo son 12 bits útiles en los bytes 46 y 47.
-                // Filtramos con una máscara de bits (0x3F) para obtener solo los 6-9 bits de las banderas TCP estándar
                 int rawFlagsCombined = Integer.parseInt(tokens[46] + tokens[47], 16);
                 int flags = rawFlagsCombined & 0x3F;
-
-                // EXTRAER TAMAÑO DE VENTANA: Bytes 48 y 49 (16 bits completos)
                 int windowSize = Integer.parseInt(tokens[48] + tokens[49], 16);
 
-                // Retornamos el modelo con los nuevos datos reales
                 return new com.javafx.sniffersnitch.models.transport.TcpSegmentModel(
                         srcPort, dstPort, seqNum, ackNum, flags, windowSize
                 );
             }
         } catch (Exception e) {
             System.err.println("Error al parsear el segmento TCP completo: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /* =========================================================================
+       NUEVA IMPLEMENTACIÓN INTELIGENTE: EXTRAE UDP DESDE LOS BYTES DEL DUMP
+       ========================================================================= */
+    public com.javafx.sniffersnitch.models.transport.UdpSegmentModel getUdpSegment() {
+        if (!"UDP".equalsIgnoreCase(this.encapsulatedProtocol)) return null;
+
+        try {
+            String rawHex = getHexDump();
+            if (rawHex == null || rawHex.strip().isEmpty()) return null;
+
+            String limpia = rawHex.replaceAll("[\\r\\n]+", " ").trim();
+            String[] tokens = limpia.split("\\s+");
+
+            if (tokens.length >= 42) {
+                int srcPort = Integer.parseInt(tokens[34] + tokens[35], 16);
+                int dstPort = Integer.parseInt(tokens[36] + tokens[37], 16);
+                int udpLength = Integer.parseInt(tokens[38] + tokens[39], 16);
+                int udpChecksum = Integer.parseInt(tokens[40] + tokens[41], 16);
+
+                return new com.javafx.sniffersnitch.models.transport.UdpSegmentModel(
+                        srcPort, dstPort, udpLength, udpChecksum
+                );
+            }
+        } catch (Exception e) {
+            System.err.println("Error al parsear el segmento UDP: " + e.getMessage());
+        }
+        return null;
+    }
+
+    /* =========================================================================
+       NUEVA IMPLEMENTACIÓN INTELIGENTE: EXTRAE ICMP (PING) DESDE LOS BYTES
+       ========================================================================= */
+    public com.javafx.sniffersnitch.models.transport.IcmpSegmentModel getIcmpSegment() {
+        if (!"ICMP".equalsIgnoreCase(this.encapsulatedProtocol)) return null;
+
+        try {
+            String rawHex = getHexDump();
+            if (rawHex == null || rawHex.strip().isEmpty()) return null;
+
+            String limpia = rawHex.replaceAll("[\\r\\n]+", " ").trim();
+            String[] tokens = limpia.split("\\s+");
+
+            if (tokens.length >= 42) {
+                int type = Integer.parseInt(tokens[34], 16);
+                int code = Integer.parseInt(tokens[35], 16);
+                int checksum = Integer.parseInt(tokens[36] + tokens[37], 16);
+                int identifier = Integer.parseInt(tokens[38] + tokens[39], 16);
+                int seqNumber = Integer.parseInt(tokens[40] + tokens[41], 16);
+
+                return new com.javafx.sniffersnitch.models.transport.IcmpSegmentModel(
+                        type, code, checksum, identifier, seqNumber
+                );
+            }
+        } catch (Exception e) {
+            System.err.println("Error al parsear el segmento ICMP: " + e.getMessage());
         }
         return null;
     }

@@ -12,7 +12,7 @@
    <children>
 
       <!-- PANEL IZQUIERDO -->
-      <Pane prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: #90bbc6;">
+      <Pane prefHeight="600.0" prefWidth="300.0" style="-fx-background-color: #0b0b0f;">
 
          <children>
 
@@ -31,14 +31,14 @@
       </Pane>
 
       <!-- PANEL DINÁMICO -->
-      <StackPane fx:id="contentPane" layoutX="300.0" prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #e8e9c5;" />
+      <StackPane fx:id="contentPane" layoutX="300.0" prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #0b0b0f;" />
 
       <!-- BORDES -->
-      <Separator layoutX="1190.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
-      <Separator layoutY="0.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
-      <Separator layoutX="290.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #757a77;" />
-      <Separator layoutY="590.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #757a77;" />
-      <Separator layoutY="0.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #757a77;" />
+      <Separator layoutX="1190.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #00FF00;" />
+      <Separator layoutY="0.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #00FF00;" />
+      <Separator layoutX="290.0" orientation="VERTICAL" prefHeight="600.0" prefWidth="10.0" style="-fx-background-color: #00FF00;" />
+      <Separator layoutY="590.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #00FF00;" />
+      <Separator layoutY="0.0" prefHeight="10.0" prefWidth="1200.0" style="-fx-background-color: #00FF00;" />
 
    </children>
 

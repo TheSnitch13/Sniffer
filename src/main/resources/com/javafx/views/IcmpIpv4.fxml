@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="400.0" prefWidth="600.0" style="-fx-background-color: #0b0b0f;" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.sniffersnitch.controllers.IcmpDetailController">
+    <children>
+        <Label layoutX="268.0" layoutY="14.0" style="-fx-text-fill: #00FF00;" text="ICMP">
+            <font>
+                <Font name="Times New Roman Bold" size="24.0" />
+            </font>
+        </Label>
+        <HBox layoutX="50.0" layoutY="59.0" prefHeight="290.0" prefWidth="500.0" style="-fx-background-color: #1f2120;">
+            <children>
+                <VBox alignment="CENTER" prefHeight="300.0" prefWidth="250.0">
+                    <children>
+                        <Label style="-fx-text-fill: #f5f5f5;" text="Tipo de Mensaje (Type)">
+                            <font>
+                                <Font name="Times New Roman Bold" size="16.0" />
+                            </font>
+                            <padding><Insets bottom="15.0" /></padding>
+                        </Label>
+                        <Label style="-fx-text-fill: #f5f5f5;" text="Código de Control (Code)">
+                            <font>
+                                <Font name="Times New Roman Bold" size="16.0" />
+                            </font>
+                            <padding><Insets bottom="15.0" /></padding>
+                        </Label>
+                        <Label style="-fx-text-fill: #f5f5f5;" text="Checksum">
+                            <font>
+                                <Font name="Times New Roman Bold" size="16.0" />
+                            </font>
+                            <padding><Insets bottom="15.0" /></padding>
+                        </Label>
+                        <Label style="-fx-text-fill: #f5f5f5;" text="Identificador (ID)">
+                            <font>
+                                <Font name="Times New Roman Bold" size="16.0" />
+                            </font>
+                            <padding><Insets bottom="15.0" /></padding>
+                        </Label>
+                        <Label style="-fx-text-fill: #f5f5f5;" text="Número de Secuencia">
+                            <font>
+                                <Font name="Times New Roman Bold" size="16.0" />
+                            </font>
+                            <padding><Insets bottom="15.0" /></padding>
+                        </Label>
+                    </children>
+                </VBox>
+                <VBox alignment="CENTER" prefHeight="200.0" prefWidth="250.0">
+                    <children>
+                        <Label fx:id="lblIcmpType" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                            <padding><Insets bottom="18.0" /></padding>
+                        </Label>
+                        <Label fx:id="lblIcmpCode" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                            <padding><Insets bottom="18.0" /></padding>
+                        </Label>
+                        <Label fx:id="lblIcmpChecksum" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                            <padding><Insets bottom="18.0" /></padding>
+                        </Label>
+                        <Label fx:id="lblIcmpIdentifier" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                            <padding><Insets bottom="18.0" /></padding>
+                        </Label>
+                        <Label fx:id="lblIcmpSequence" alignment="CENTER" style="-fx-text-fill: #00FF00;" text="-" textAlignment="CENTER">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                            <padding><Insets bottom="18.0" /></padding>
+                        </Label>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+        <Button layoutX="540.0" layoutY="14.0" mnemonicParsing="false" onAction="#handleIcmpHelpClick" prefHeight="26.0" prefWidth="26.0" style="-fx-background-radius: 15; -fx-background-color: #5a6b7c; -fx-text-fill: white;" text="?">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+    </children>
+</AnchorPane>

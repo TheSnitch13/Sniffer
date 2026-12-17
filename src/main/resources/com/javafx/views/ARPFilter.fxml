@@ -1,0 +1,204 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TextArea?>
+<?import javafx.scene.control.TextField?>
+<?import javafx.scene.layout.AnchorPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.text.Font?>
+
+<AnchorPane maxHeight="-Infinity" maxWidth="-Infinity" minHeight="-Infinity" minWidth="-Infinity" prefHeight="600.0" prefWidth="900.0" style="-fx-background-color: #0b0b0f;" stylesheets="@../css/TableView.css" xmlns="http://javafx.com/javafx/23.0.1" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.javafx.sniffersnitch.controllers.ArpFilterController">
+
+    <children>
+        <HBox alignment="CENTER_LEFT" layoutX="336.0" layoutY="8.0" spacing="10.0">
+            <padding>
+                <Insets bottom="10.0" left="5.0" right="5.0" top="5.0" />
+            </padding>
+            <children>
+                <Label style="-fx-text-fill: #f5f5f5;" text="Buscar Paquete:">
+                    <font>
+                        <Font name="Times New Roman Bold" size="14.0" />
+                    </font>
+                </Label>
+                <TextField fx:id="txtBuscar" prefWidth="250.0" promptText="Escribe una IP, MAC o Resumen..." style="-fx-background-radius: 5; -fx-background-color: #404042; -fx-text-fill: #00FF00;" />
+
+                <Button mnemonicParsing="false" onAction="#handleLimpiarBuscador" style="-fx-background-color: #5a6b7c; -fx-text-fill: white; -fx-background-radius: 5; -fx-cursor: hand;" text="Limpiar">
+                    <font>
+                        <Font name="Times New Roman Bold" size="12.0" />
+                    </font>
+                </Button>
+                <Button mnemonicParsing="false" onAction="#handleShowInterfaceInfo" style="-fx-background-color: #5a6b7c; -fx-text-fill: white; -fx-background-radius: 5; -fx-cursor: hand;" text="Info Tarjeta">
+                    <font>
+                        <Font name="Times New Roman Bold" size="12.0" />
+                    </font>
+                    <HBox.margin>
+                        <Insets left="15.0" />
+                    </HBox.margin>
+                </Button>
+            </children>
+        </HBox>
+
+        <TableView fx:id="arpTable" layoutX="20.0" layoutY="40.0" prefHeight="200.0" prefWidth="860.0" style="-fx-background-color: #000000; -fx-text-background-color: white; -fx-table-cell-border-color: #222222; -fx-control-inner-background: #000000; -fx-control-inner-background-alt: #111111;">
+            <columns>
+                <TableColumn fx:id="colIndex" prefWidth="60.0" style="-fx-background-color: #202326;" text="#" />
+                <TableColumn fx:id="colProtocol" prefWidth="150.0" style="-fx-background-color: #202326;" text="Protocolo" />
+                <TableColumn fx:id="colSource" prefWidth="175.0" style="-fx-background-color: #202326;" text="Origen" />
+                <TableColumn fx:id="colDestination" prefWidth="175.0" style="-fx-background-color: #202326;" text="Destino" />
+                <TableColumn fx:id="colInfo" prefWidth="300.0" style="-fx-background-color: #202326;" text="Info" />
+            </columns>
+        </TableView>
+
+        <Button layoutX="20.0" layoutY="243.0" mnemonicParsing="false" onAction="#showHardwareTypeDetail" prefHeight="20.0" prefWidth="430.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #3a86ff;" text="Hardware Type">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="450.0" layoutY="243.0" mnemonicParsing="false" onAction="#showProtocolTypeDetail" prefHeight="20.0" prefWidth="430.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #7dff72;" text="Protocol Type">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="21.0" layoutY="269.0" mnemonicParsing="false" onAction="#showHardwareLengthDetail" prefHeight="20.0" prefWidth="215.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #e63946;" text="Hardware Length">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="236.0" layoutY="269.0" mnemonicParsing="false" onAction="#showProtocolLengthDetail" prefHeight="20.0" prefWidth="215.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #5a189a;" text="Protocol Length">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="450.0" layoutY="269.0" mnemonicParsing="false" onAction="#showOperationDetail" prefHeight="20.0" prefWidth="430.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #ff4fd8;" text="Operation">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="20.0" layoutY="295.0" mnemonicParsing="false" onAction="#showSenderHardwareDetail" prefHeight="40.0" prefWidth="860.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #00a86b;" text="Sender Hardware Address">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="21.0" layoutY="335.0" mnemonicParsing="false" onAction="#showSenderProtocolDetail" prefHeight="20.0" prefWidth="860.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #f4ce11;" text="Sender Protocol Address">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="21.0" layoutY="361.0" mnemonicParsing="false" onAction="#showTargetHardwareDetail" prefHeight="40.0" prefWidth="860.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #ff7a00;" text="Target Hardware Address">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="20.0" layoutY="401.0" mnemonicParsing="false" onAction="#showTargetProtocolDetail" prefHeight="20.0" prefWidth="860.0" style="-fx-text-fill: #f5f5f5; -fx-background-color: #00d1b2;" text="Target Protocol Address">
+            <font>
+                <Font name="Times New Roman Bold" size="14.0" />
+            </font>
+        </Button>
+
+        <Label layoutX="120.0" layoutY="6.0" style="-fx-text-fill: #f5f5f5;" text="ARP">
+            <font>
+                <Font name="Times New Roman Bold" size="36.0" />
+            </font>
+        </Label>
+
+        <HBox layoutX="20.0" layoutY="440.0" prefHeight="126.0" prefWidth="300.0" style="-fx-background-color: #1f2120;">
+            <children>
+                <VBox prefHeight="120.0" prefWidth="150.0">
+                    <children>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="MAC Origen">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="MAC Destino">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Ethertype">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Packet Length">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Timestamp">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Encapsulated Protocol">
+                            <font>
+                                <Font name="Times New Roman Bold" size="14.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+
+                <VBox prefHeight="120.0" prefWidth="150.0">
+                    <children>
+                        <Label fx:id="lblSourceMac" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="MAC Origen">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblDestinationMac" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="MAC Destino">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblEthertype" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Ethertype">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblLength" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Length">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblTimestamp" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Timestamp">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                        <Label fx:id="lblProtocol" prefHeight="20.0" style="-fx-text-fill: #f5f5f5;" text="Protocol">
+                            <font>
+                                <Font name="Times New Roman Italic" size="14.0" />
+                            </font>
+                        </Label>
+                    </children>
+                </VBox>
+            </children>
+        </HBox>
+
+        <TextArea fx:id="hexArea" editable="false" layoutX="330.0" layoutY="440.0" prefHeight="100.0" prefWidth="550.0" style="-fx-font-family: 'Consolas'; -fx-font-size: 13; -fx-control-inner-background: #000000; -fx-text-fill: #00FF00; -fx-background-color: #000000; -fx-border-color: #333333; -fx-border-radius: 5;" wrapText="true" />
+
+        <Button layoutX="784.0" layoutY="553.0" mnemonicParsing="false" onAction="#handleBackMenu" style="-fx-background-color: #5a6b7c; -fx-text-fill: white; -fx-cursor: hand;" text="Regresar">
+            <font>
+                <Font name="Times New Roman Bold" size="18.0" />
+            </font>
+        </Button>
+
+        <Button layoutX="600.0" layoutY="553.0" mnemonicParsing="false" onAction="#handleSaveSelectedPacket" style="-fx-background-color: #5a6b7c; -fx-text-fill: white; -fx-background-radius: 5; -fx-cursor: hand;" text="💾 Guardar Paquete">
+            <font>
+                <Font name="Times New Roman Bold" size="18.0" />
+            </font>
+        </Button>
+    </children>
+</AnchorPane>

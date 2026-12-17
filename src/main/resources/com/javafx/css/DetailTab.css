@@ -1,0 +1,82 @@
+/* Modifica el contenedor interno del TextArea en la ventana de detalle */
+.stage-field-detail .text-area,
+.text-area {
+    -fx-background-color: transparent;
+    -fx-border-color: #333333;       /* Borde gris oscuro minimalista */
+    -fx-border-radius: 3;
+}
+
+.text-area .content {
+    -fx-background-color: #000000 !important; /* Fondo negro puro */
+}
+
+/* Forzar que el texto editado o mostrado sea verde neón brillante */
+.text-area .text {
+    -fx-fill: #00FF00 !important;
+    -fx-font-family: "Times New Roman", "Consolas", monospace;
+    -fx-font-size: 14px;
+}
+
+/* Cambia el color de la línea interna del Separator */
+.separator .line {
+    -fx-border-color: #444444 !important; /* Cambia a #00FFFA si quieres un cian neón */
+    -fx-border-width: 1px;
+}
+/* ==========================================================================
+   CONFIGURACIÓN GLOBAL PARA TODAS LAS BARRAS DE DESPLAZAMIENTO (TABLAS Y TEXTAREAS)
+   ========================================================================== */
+
+/* 1. CONTENEDOR PRINCIPAL DE LA BARRA (Vertical y Horizontal) */
+.scroll-bar:vertical,
+.scroll-bar:horizontal {
+    -fx-background-color: #111111 !important; /* Fondo de la pista en negro/gris muy oscuro */
+}
+
+/* Ajuste de grosores */
+.scroll-bar:vertical {
+    -fx-width: 12px !important;
+}
+.scroll-bar:horizontal {
+    -fx-height: 12px !important;
+}
+
+/* 2. LAS PISTAS INTERNAS (Track) */
+.scroll-bar .track {
+    -fx-background-color: #111111 !important;
+}
+
+/* 3. EL BLOQUE DESLIZABLE (Thumb) */
+.scroll-bar .thumb {
+    -fx-background-color: #333333 !important; /* Gris metálico oscuro estándar */
+    -fx-background-radius: 6px !important;    /* Redondeado elegante */
+    -fx-background-insets: 2px !important;
+}
+
+/* Cuando el usuario pasa el mouse por encima del bloque */
+.scroll-bar .thumb:hover {
+    -fx-background-color: #444444 !important; /* Se ilumina sutilmente */
+}
+
+/* Cuando arrastras el scroll (Efecto Hacker en Azul Eléctrico) */
+.scroll-bar .thumb:pressed {
+    -fx-background-color: #005577 !important;
+}
+
+/* 4. QUITAR LOS BOTONES DE FLECHAS EN LAS ESQUINAS */
+.scroll-bar .increment-button,
+.scroll-bar .decrement-button {
+    -fx-background-color: transparent !important;
+    -fx-padding: 0 !important;
+}
+
+.scroll-bar .increment-arrow,
+.scroll-bar .decrement-arrow {
+    -fx-shape: " " !important;
+    -fx-padding: 0 !important;
+}
+
+/* 5. PARCHES DE INTERSECCIÓN (Esquinas grises/blancas de JavaFX) */
+.table-view .scroll-bar-corner,
+.scroll-pane .corner {
+    -fx-background-color: #111111 !important;
+}

@@ -3,6 +3,7 @@ package com.javafx.sniffersnitch.controllers;
 import com.javafx.sniffersnitch.models.network.IPv4PacketModel;
 import com.javafx.sniffersnitch.services.PacketFilter;
 
+import com.javafx.sniffersnitch.utils.SceneManager;
 import javafx.beans.property.SimpleStringProperty;
 
 import javafx.fxml.FXML;
@@ -82,6 +83,12 @@ public class IPv4FilterController {
 
     @FXML
     private TextArea hexArea;
+
+    @FXML
+    private TextField txtBuscar;
+
+    // Nueva propiedad global para controlar el filtro dinámico
+    private javafx.collections.transformation.FilteredList<IPv4PacketModel> listaFiltrada;
 
 
 
@@ -166,12 +173,45 @@ public class IPv4FilterController {
 
 
     private void loadPackets() {
+        // 1. Obtenemos la lista original de paquetes
+        List<IPv4PacketModel> ipv4Packets = PacketFilter.getIPv4Packets();
 
-        List<IPv4PacketModel> ipv4Packets =
+        // 2. Convertimos la lista a una ObservableList nativa de JavaFX
+        javafx.collections.ObservableList<IPv4PacketModel> masterData =
+                javafx.collections.FXCollections.observableArrayList(ipv4Packets);
 
-                PacketFilter.getIPv4Packets();
+        // 3. Envolvemos los datos en una FilteredList (por defecto acepta todos los paquetes -> p -> true)
+        listaFiltrada = new javafx.collections.transformation.FilteredList<>(masterData, p -> true);
 
-        ipv4Table.getItems().setAll(ipv4Packets);
+        // 4. Escuchamos en tiempo real cada cambio de texto en el TextField de búsqueda
+        txtBuscar.textProperty().addListener((observable, oldValue, newValue) -> {
+            listaFiltrada.setPredicate(packet -> {
+                // Si el buscador está vacío, mostramos todos los paquetes
+                if (newValue == null || newValue.strip().isEmpty()) {
+                    return true;
+                }
+
+                // Convertimos la búsqueda a minúsculas para ignorar mayúsculas/minúsculas
+                String lowerCaseFilter = newValue.toLowerCase().trim();
+
+                // Evaluamos si el paquete coincide con IP Origen, IP Destino, MAC Origen o Protocolo
+                if (packet.getSourceIp() != null && packet.getSourceIp().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (packet.getDestinationIp() != null && packet.getDestinationIp().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (packet.getSourceMac() != null && packet.getSourceMac().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                } else if (packet.getEncapsulatedProtocol() != null && packet.getEncapsulatedProtocol().toLowerCase().contains(lowerCaseFilter)) {
+                    return true;
+                }
+
+                // Si no coincide con nada, se descarta de la vista de la tabla
+                return false;
+            });
+        });
+
+        // 5. Vinculamos la lista filtrada a la tabla en lugar de la lista cruda
+        ipv4Table.setItems(listaFiltrada);
     }
 
 
@@ -594,34 +634,84 @@ public class IPv4FilterController {
         );
     }
 
+    // 1. Modifica el condicional de handleProtocolClick() para que quede así:
     @FXML
     private void handleProtocolClick() {
-        // 1. Obtener el paquete actualmente seleccionado en la tabla IPv4
         IPv4PacketModel selectedPacket = ipv4Table.getSelectionModel().getSelectedItem();
-
         if (selectedPacket == null) {
             mostrarAlerta("Sin selección", "Por favor, selecciona un paquete de la tabla primero.");
             return;
         }
 
-        // 2. Validar si el protocolo encapsulado es estrictamente TCP
-        if ("TCP".equalsIgnoreCase(selectedPacket.getEncapsulatedProtocol())) {
+        String proto = selectedPacket.getEncapsulatedProtocol();
 
-            // Extraemos el segmento TCP a través del modelo (método getTcpSegment())
+        if ("TCP".equalsIgnoreCase(proto)) {
             com.javafx.sniffersnitch.models.transport.TcpSegmentModel tcpSegment = selectedPacket.getTcpSegment();
-
-            if (tcpSegment != null) {
-                // Si todo está correcto, abrimos la interfaz de TCP
-                openTcpDetailWindow(tcpSegment);
+            if (tcpSegment != null) openTcpDetailWindow(tcpSegment);
+            else mostrarAlerta("Error", "No se pudo parsear TCP.");
+        }
+        else if ("UDP".equalsIgnoreCase(proto)) {
+            com.javafx.sniffersnitch.models.transport.UdpSegmentModel udpSegment = selectedPacket.getUdpSegment();
+            if (udpSegment != null) openUdpDetailWindow(udpSegment);
+            else mostrarAlerta("Error", "No se pudo parsear UDP.");
+        }
+        // === NUEVA INCLUSIÓN COMPATIBLE CON ICMP ===
+        else if ("ICMP".equalsIgnoreCase(proto)) {
+            com.javafx.sniffersnitch.models.transport.IcmpSegmentModel icmpSegment = selectedPacket.getIcmpSegment();
+            if (icmpSegment != null) {
+                openIcmpDetailWindow(icmpSegment);
             } else {
-                mostrarAlerta("Error de segmento", "El paquete está marcado como TCP pero la cabecera no se pudo parsear.");
+                mostrarAlerta("Error de segmento", "La cabecera ICMP no se pudo parsear.");
             }
+        }
+        else {
+            mostrarAlerta("Protocolo no compatible", "Vista estructurada no disponible para: " + proto);
+        }
+    }
 
-        } else {
-            // Alerta educativa si es UDP, ICMP, etc.
-            mostrarAlerta("Protocolo no compatible",
-                    "La vista de detalle estructurado solo está disponible para tráfico TCP.\n" +
-                            "El paquete actual es: " + selectedPacket.getEncapsulatedProtocol());
+    // 2. Agrega este nuevo método abajo para instanciar la escena
+    private void openIcmpDetailWindow(com.javafx.sniffersnitch.models.transport.IcmpSegmentModel icmpData) {
+        try {
+            FXMLLoader loader = new FXMLLoader(getClass().getResource("/com/javafx/views/IcmpIpv4.fxml"));
+            Parent root = loader.load();
+
+            IcmpDetailController controller = loader.getController();
+            controller.initData(icmpData);
+
+            Stage stage = new Stage();
+            stage.setTitle("Análisis de Control ICMP");
+            stage.setScene(new Scene(root));
+            stage.setResizable(false);
+            stage.show();
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error de carga", "No se pudo cargar el archivo IcmpIpv4.fxml");
+        }
+    }
+
+    // NUEVO MÉTODO DE CONTROL: Despliega la interfaz FXML de UDP que me diste
+    private void openUdpDetailWindow(com.javafx.sniffersnitch.models.transport.UdpSegmentModel udpData) {
+        try {
+            // Buscamos el archivo que modificamos hace un momento en tus recursos
+            FXMLLoader loader = new FXMLLoader(
+                    getClass().getResource("/com/javafx/views/UDPIpv4.fxml")
+            );
+
+            Parent root = loader.load();
+
+            // Vinculamos su controlador nativo pasándole el modelo
+            UdpDetailController controller = loader.getController();
+            controller.initData(udpData);
+
+            Stage stage = new Stage();
+            stage.setTitle("Análisis de Datagrama UDP");
+            stage.setScene(new Scene(root));
+            stage.setResizable(false);
+            stage.show();
+
+        } catch (IOException e) {
+            e.printStackTrace();
+            mostrarAlerta("Error de carga", "No se pudo cargar el archivo de interfaz UDPIpv4.fxml");
         }
     }
 
@@ -629,7 +719,7 @@ public class IPv4FilterController {
         try {
             // Asegúrate de que la ruta a tu archivo FXML de TCP sea la correcta en tus recursos
             FXMLLoader loader = new FXMLLoader(
-                    getClass().getResource("/com/javafx/views/TcpIpv4.fxml")
+                    getClass().getResource("/com/javafx/views/TCPIpv4.fxml")
             );
 
             Parent root = loader.load();
@@ -651,13 +741,76 @@ public class IPv4FilterController {
         }
     }
 
-    // Método utilitario para tus alertas internas
     private void mostrarAlerta(String titulo, String mensaje) {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle(titulo);
-        alert.setHeaderText(null);
-        alert.setContentText(mensaje);
-        alert.showAndWait();
+        // 1. Usamos Dialog en lugar de Alert para poder forzar el fondo negro sin bloqueos
+        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialog = new javafx.scene.control.Dialog<>();
+        dialog.setTitle(titulo);
+
+        javafx.scene.control.DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setHeaderText(titulo);
+
+        // 2. Envolver el mensaje para evitar que el texto se trunque
+        javafx.scene.control.Label contentLabel = new javafx.scene.control.Label(mensaje);
+        contentLabel.setWrapText(true);
+        contentLabel.setPrefWidth(420); // Ancho ideal para cuadros de alerta
+
+        dialogPane.setContent(contentLabel);
+        dialogPane.getButtonTypes().add(javafx.scene.control.ButtonType.OK);
+
+        // =========================================================================
+        // INYECCIÓN CYBERPUNK POR CÓDIGO (Look oscuro garantizado)
+        // =========================================================================
+
+        // Panel base: Fondo negro y borde gris
+        dialogPane.setStyle("-fx-background-color: #000000; -fx-border-color: #333333; -fx-border-width: 1px;");
+
+        // Texto informativo: Verde neón terminal
+        contentLabel.setStyle("-fx-text-fill: #00FF00 !important; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
+
+        // Quitar el color gris nativo al panel superior del Header
+        javafx.scene.Node headerPanel = dialogPane.lookup(".header-panel");
+        if (headerPanel != null) {
+            headerPanel.setStyle("-fx-background-color: #000000;");
+        }
+
+        // Forzar el título del header a verde brillante
+        for (javafx.scene.Node node : dialogPane.lookupAll(".label")) {
+            if (node != contentLabel) {
+                node.setStyle("-fx-text-fill: #00FF00; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold;");
+            }
+        }
+
+        // Cambiar a negro el fondo de la barra de botones inferior
+        javafx.scene.Node buttonBar = dialogPane.lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setStyle("-fx-background-color: #0a0a0a;");
+        }
+
+        // 3. CONTROLAR TAMAÑO Y COLOR DEL BOTÓN "OK"
+        javafx.scene.control.Button btnAceptar = (javafx.scene.control.Button) dialogPane.lookupButton(javafx.scene.control.ButtonType.OK);
+        if (btnAceptar != null) {
+            btnAceptar.setStyle(
+                    "-fx-background-color: #222222; -fx-text-fill: #ffffff; -fx-border-color: #444444; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 95px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            );
+
+            // Animación hover del botón (Se ilumina en azul al pasar el mouse)
+            btnAceptar.setOnMouseEntered(e -> btnAceptar.setStyle(
+                    "-fx-background-color: #005577; -fx-text-fill: #ffffff; -fx-border-color: #00fffa; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 95px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            ));
+            btnAceptar.setOnMouseExited(e -> btnAceptar.setStyle(
+                    "-fx-background-color: #222222; -fx-text-fill: #ffffff; -fx-border-color: #444444; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 95px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            ));
+        }
+
+        // Ajustar dimensiones globales automáticas
+        dialogPane.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        dialog.setResizable(true);
+
+        // Lanzar
+        dialog.showAndWait();
     }
 
     @FXML
@@ -863,6 +1016,297 @@ public class IPv4FilterController {
                 options,
                 "Opciones: Campos opcionales utilizados para pruebas, enrutamiento o seguridad."
         );
+    }
+    @FXML
+    private void handleBackMenu() {
+
+        SceneManager.switchView(
+                "/com/javafx/views/SelectProtocol.fxml"
+        );
+    }
+
+    @FXML
+    private void handleLimpiarBuscador() {
+        if (txtBuscar != null) {
+            txtBuscar.clear(); // Esto borra el texto y restaura automáticamente toda la tabla
+        }
+    }
+
+    @FXML
+    private void handleShowInterfaceInfo() {
+        StringBuilder sb = new StringBuilder();
+
+        try {
+            java.util.Enumeration<java.net.NetworkInterface> interfaces = java.net.NetworkInterface.getNetworkInterfaces();
+            boolean encontroActiva = false;
+
+            sb.append("--- Monitoreo de Interfaces de Red ---\n\n");
+
+            while (interfaces.hasMoreElements()) {
+                java.net.NetworkInterface ni = interfaces.nextElement();
+
+                // Saltamos interfaces inactivas o de loopback
+                if (!ni.isUp() || ni.isLoopback() || ni.isVirtual()) continue;
+                if (ni.getInterfaceAddresses().isEmpty()) continue;
+
+                encontroActiva = true;
+                sb.append("• Interfaz: ").append(ni.getDisplayName()).append(" (").append(ni.getName()).append(")\n");
+
+                // Dirección MAC
+                byte[] mac = ni.getHardwareAddress();
+                if (mac != null) {
+                    StringBuilder macSb = new StringBuilder();
+                    for (int i = 0; i < mac.length; i++) {
+                        macSb.append(String.format("%02X%s", mac[i], (i < mac.length - 1) ? ":" : ""));
+                    }
+                    sb.append("  ↳ MAC Address: ").append(macSb.toString()).append("\n");
+                }
+
+                // Datos de Direccionamiento IP y Red
+                for (java.net.InterfaceAddress addr : ni.getInterfaceAddresses()) {
+                    java.net.InetAddress ip = addr.getAddress();
+
+                    if (ip instanceof java.net.Inet4Address) {
+                        short prefixLength = addr.getNetworkPrefixLength();
+                        String ipLocal = ip.getHostAddress();
+
+                        sb.append("  ↳ IP Asignada: ").append(ipLocal).append("\n");
+                        sb.append("  ↳ Máscara: /").append(prefixLength).append("\n");
+
+                        // --- NUEVA MÁGICA: CALCULAR LA RED ESCUCHADA ---
+                        try {
+                            String direccionRed = calcularDireccionRed(ipLocal, prefixLength);
+                            sb.append("  ↳ ESCUCHANDO EN LA RED: ").append(direccionRed).append("/").append(prefixLength).append("\n");
+                        } catch (Exception e) {
+                            sb.append("  ↳ Red Escuchada: No se pudo calcular\n");
+                        }
+                    }
+                }
+                sb.append("\n");
+            }
+
+            if (!encontroActiva) {
+                sb.append("No se detectaron interfaces físicas activas en este momento.");
+            }
+
+        } catch (Exception e) {
+            sb.append("Error al escanear el hardware de red: ").append(e.getMessage());
+        }
+
+        // 1. Instanciar la alerta original
+        javafx.scene.control.Alert alert = new javafx.scene.control.Alert(javafx.scene.control.Alert.AlertType.INFORMATION);
+        alert.setTitle("Estadísticas de Red");
+        alert.setHeaderText("Segmento de Red Bajo Escucha");
+
+        // 2. MEJORA CRÍTICA: Envolver el texto en un Label con wrap explícito para evitar recortes de texto
+        javafx.scene.control.Label contentLabel = new javafx.scene.control.Label(sb.toString());
+        contentLabel.setWrapText(true);
+        contentLabel.setStyle("-fx-text-fill: white; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
+        alert.getDialogPane().setContent(contentLabel);
+
+        alert.getDialogPane().setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        alert.setResizable(true);
+
+        // 3. LA MAGIA: Obtener el panel del diálogo e inyectarle tu CSS corporativo
+        try {
+            javafx.scene.control.DialogPane dialogPane = alert.getDialogPane();
+            dialogPane.getStylesheets().add(getClass().getResource("/com/javafx/css/Alerts.css").toExternalForm());
+        } catch (Exception e) {
+            System.out.println("No se pudo cargar el archivo CSS en la alerta, verificando ruta...");
+        }
+
+        alert.showAndWait();
+    }
+
+    /**
+     * Método matemático auxiliar para obtener la Dirección de Red (Network ID)
+     * mediante operaciones de bits entre la IP y la Máscara.
+     */
+    private String calcularDireccionRed(String ipStr, short prefijo) throws Exception {
+        String[] octetos = ipStr.split("\\.");
+        int ipRaw = 0;
+
+        // Convertimos la IP en un entero de 32 bits
+        for (int i = 0; i < 4; i++) {
+            ipRaw |= (Integer.parseInt(octetos[i]) << (24 - (i * 8)));
+        }
+
+        // Creamos la máscara de bits según el prefijo (ej: /24 -> 11111111 11111111 11111111 00000000)
+        int mascaraRaw = (prefijo == 0) ? 0 : 0xFFFFFFFF << (32 - prefijo);
+
+        // Operación lógica AND para obtener el identificador de red puro
+        int redRaw = ipRaw & mascaraRaw;
+
+        // Reconstruimos el formato de cuatro octetos separados por puntos
+        return String.format("%d.%d.%d.%d",
+                (redRaw >>> 24) & 0xFF,
+                (redRaw >>> 16) & 0xFF,
+                (redRaw >>> 8) & 0xFF,
+                redRaw & 0xFF
+        );
+    }
+
+    @FXML
+    private void handleSaveSelectedPacket() {
+        // 1. Obtener la fila seleccionada de la tabla
+        IPv4PacketModel selectedModel = ipv4Table.getSelectionModel().getSelectedItem();
+
+        if (selectedModel == null) {
+            // =========================================================================
+            // ALERTA OSCURA DE ADVERTENCIA (SIN SELECCIÓN)
+            // =========================================================================
+            javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialogError = new javafx.scene.control.Dialog<>();
+            dialogError.setTitle("Sin selección");
+
+            javafx.scene.control.DialogPane dpError = dialogError.getDialogPane();
+            dpError.setHeaderText("Falta Selección de Paquete");
+
+            javafx.scene.control.Label lblError = new javafx.scene.control.Label(
+                    "Por favor, selecciona un paquete de la tabla antes de guardar la evidencia forense."
+            );
+            lblError.setWrapText(true);
+            lblError.setPrefWidth(400);
+
+            dpError.setContent(lblError);
+            dpError.getButtonTypes().add(javafx.scene.control.ButtonType.OK);
+
+            // Estilos inline de emergencia (look oscuro + verde terminal)
+            aplicarEstiloOscuroDialogo(dpError, lblError);
+
+            // CORRECCIÓN: Aplicar el minHeight al dialog pane, no al dialog base
+            dpError.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+            dialogError.setResizable(true);
+            dialogError.showAndWait();
+            return;
+        }
+
+        // 2. Extraer el paquete de Pcap4J que inyectamos en el Paso 1 y Paso 2
+        org.pcap4j.packet.Packet originalPacket = selectedModel.getOriginalPacket();
+
+        if (originalPacket == null) {
+            System.err.println("Error: El paquete seleccionado no contiene el objeto Packet original.");
+            return;
+        }
+
+        // 3. Crear el explorador para guardar el archivo con formato .pcap
+        javafx.stage.FileChooser fileChooser = new javafx.stage.FileChooser();
+        fileChooser.setTitle("Guardar Evidencia PCAP");
+        fileChooser.getExtensionFilters().add(
+                new javafx.stage.FileChooser.ExtensionFilter("Archivo PCAP (*.pcap)", "*.pcap")
+        );
+        // Le asignamos un nombre automático limpio basado en la hora del paquete
+        String timestampLimpio = selectedModel.getTimestamp().replace(":", "-").replace(".", "-");
+        fileChooser.setInitialFileName("packet_" + timestampLimpio + ".pcap");
+
+        javafx.stage.Stage stage = (javafx.stage.Stage) ipv4Table.getScene().getWindow();
+        java.io.File file = fileChooser.showSaveDialog(stage);
+
+        if (file != null) {
+            org.pcap4j.core.PcapDumper dumper = null;
+            org.pcap4j.core.PcapHandle deadHandle = null;
+            try {
+                // Instanciamos el DataLinkType correcto para Ethernet (Capa 2) usando el ID 1 nativo
+                org.pcap4j.packet.namednumber.DataLinkType dlt = org.pcap4j.packet.namednumber.DataLinkType.getInstance(1);
+
+                // Abrimos el manejador offline y el dumper apuntando al archivo seleccionado
+                deadHandle = org.pcap4j.core.Pcaps.openDead(dlt, 65536);
+                dumper = deadHandle.dumpOpen(file.getAbsolutePath());
+
+                // Convertimos la hora actual al Timestamp clásico compatible con PcapDumper
+                java.sql.Timestamp timestampPcap = java.sql.Timestamp.from(java.time.Instant.now());
+
+                // Escribimos el paquete físico directamente al disco duro
+                dumper.dump(originalPacket, timestampPcap);
+
+                // =========================================================================
+                // ALERTA OSCURA DE ÉXITO (EXPORTACIÓN COMPLETADA)
+                // =========================================================================
+                javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialogExito = new javafx.scene.control.Dialog<>();
+                dialogExito.setTitle("Éxito");
+
+                javafx.scene.control.DialogPane dpExito = dialogExito.getDialogPane();
+                dpExito.setHeaderText("Exportación Exitosa");
+
+                javafx.scene.control.Label lblExito = new javafx.scene.control.Label(
+                        "El paquete se ha exportado correctamente en formato PCAP al almacenamiento local."
+                );
+                lblExito.setWrapText(true);
+                lblExito.setPrefWidth(400);
+
+                dpExito.setContent(lblExito);
+                dpExito.getButtonTypes().add(javafx.scene.control.ButtonType.OK);
+
+                // Estilos inline de emergencia (look oscuro + verde terminal)
+                aplicarEstiloOscuroDialogo(dpExito, lblExito);
+
+                // CORRECCIÓN: Aplicar el minHeight al dialog pane correspondiente
+                dpExito.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+                dialogExito.setResizable(true);
+                dialogExito.showAndWait();
+
+            } catch (Exception e) {
+                e.printStackTrace();
+                System.err.println("Ocurrió un problema al escribir el archivo PCAP: " + e.getMessage());
+            } finally {
+                // Cerramos de forma segura los hilos de escritura de archivos para evitar bloqueos
+                if (dumper != null) dumper.close();
+                if (deadHandle != null) deadHandle.close();
+            }
+        }
+    }
+
+    /**
+     * Método de soporte privado para inyectar de forma homogénea el look Cyberpunk a los DialogPanes
+     */
+    private void aplicarEstiloOscuroDialogo(javafx.scene.control.DialogPane dialogPane, javafx.scene.control.Label contentLabel) {
+        // 1. Panel de Fondo Principal
+        dialogPane.setStyle("-fx-background-color: #000000; -fx-border-color: #333333; -fx-border-width: 1px;");
+
+        // 2. Etiqueta de Contenido
+        contentLabel.setStyle("-fx-text-fill: #00FF00 !important; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
+
+        // 3. Modificar subcomponente Header
+        javafx.scene.Node headerPanel = dialogPane.lookup(".header-panel");
+        if (headerPanel != null) {
+            headerPanel.setStyle("-fx-background-color: #000000;");
+        }
+
+        for (javafx.scene.Node node : dialogPane.lookupAll(".label")) {
+            if (node != contentLabel) {
+                node.setStyle("-fx-text-fill: #00FF00; -fx-font-family: 'Segoe UI', sans-serif; -fx-font-weight: bold;");
+            }
+        }
+
+        // 4. Modificar la Barra del Botón Inferior
+        javafx.scene.Node buttonBar = dialogPane.lookup(".button-bar");
+        if (buttonBar != null) {
+            buttonBar.setStyle("-fx-background-color: #0a0a0a;");
+        }
+
+        // 5. Dimensionar e Interactuar con el Botón OK
+        javafx.scene.control.Button btnAceptar = (javafx.scene.control.Button) dialogPane.lookupButton(javafx.scene.control.ButtonType.OK);
+        if (btnAceptar != null) {
+            btnAceptar.setStyle(
+                    "-fx-background-color: #222222; -fx-text-fill: #ffffff; -fx-border-color: #444444; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 100px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            );
+
+            btnAceptar.setOnMouseEntered(e -> btnAceptar.setStyle(
+                    "-fx-background-color: #005577; -fx-text-fill: #ffffff; -fx-border-color: #00fffa; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 100px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            ));
+            btnAceptar.setOnMouseExited(e -> btnAceptar.setStyle(
+                    "-fx-background-color: #222222; -fx-text-fill: #ffffff; -fx-border-color: #444444; " +
+                            "-fx-background-radius: 4px; -fx-border-radius: 4px; -fx-pref-width: 100px; -fx-pref-height: 28px; -fx-font-size: 12px;"
+            ));
+        }
+
+        // Intento de enlace de hoja de estilos global por seguridad
+        try {
+            dialogPane.getStylesheets().add(getClass().getResource("/css/Fase1.css").toExternalForm());
+        } catch (Exception e) {
+            // Mantiene estilos inline si la ruta falla
+        }
     }
 
 

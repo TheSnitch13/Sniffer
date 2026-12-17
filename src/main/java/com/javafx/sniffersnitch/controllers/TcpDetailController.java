@@ -4,7 +4,9 @@ import com.javafx.sniffersnitch.models.transport.TcpSegmentModel;
 import javafx.fxml.FXML;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
+import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.layout.Region;
 
 public class TcpDetailController {
 
@@ -64,25 +66,13 @@ public class TcpDetailController {
     }
 
     @FXML
-    private void showFlagsHelp() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Guía de Banderas TCP (Flags)");
-        alert.setHeaderText("¿Qué significan estas señales de control?");
-        alert.setContentText(
-                "• SYN: Inicia la conexión (Saludo inicial).\n" +
-                        "• ACK: Confirma la recepción de datos previos.\n" +
-                        "• PSH: Empuja los datos a la aplicación de inmediato.\n" +
-                        "• FIN: Termina la conexión de forma ordenada.\n" +
-                        "• RST: Aborta/Resetea la conexión por un error."
-        );
-        alert.showAndWait();
-    }
-
-    @FXML
     private void handleFlagsInfoClick() {
-        Alert alert = new Alert(Alert.AlertType.INFORMATION);
-        alert.setTitle("Diccionario de Banderas TCP");
-        alert.setHeaderText("Guía Rápida de Control de Flujo (Flags)");
+        // 1. Usar Dialog base
+        javafx.scene.control.Dialog<javafx.scene.control.ButtonType> dialog = new javafx.scene.control.Dialog<>();
+        dialog.setTitle("Diccionario de Banderas TCP");
+
+        javafx.scene.control.DialogPane dialogPane = dialog.getDialogPane();
+        dialogPane.setHeaderText("Guía Rápida de Control de Flujo (Flags)");
 
         String mensaje = "Las banderas (Flags) son bits de control que dirigen la conexión:\n\n" +
                 "• SYN (Synchronize): '¡Hola!' Se usa para iniciar la conexión (saludo inicial).\n\n" +
@@ -92,9 +82,32 @@ public class TcpDetailController {
                 "• RST (Reset): '¡Corta!' Aborta la conexión inmediatamente por un error grave o puerto cerrado.\n\n" +
                 "• URG (Urgent): Indica que ciertos datos dentro del paquete son prioritarios.";
 
-        alert.setContentText(mensaje);
+        // 2. Crear el Label con el ancho controlado
+        javafx.scene.control.Label contentLabel = new javafx.scene.control.Label(mensaje);
+        contentLabel.setWrapText(true);
+        contentLabel.setPrefWidth(480); // Evita el estiramiento horizontal excesivo
 
-        // Esto hace que la alerta tenga el estilo nativo de tu sistema operativo y espere el "Ok"
-        alert.showAndWait();
+        dialogPane.setContent(contentLabel);
+        dialogPane.getButtonTypes().add(javafx.scene.control.ButtonType.OK);
+
+        // 3. CARGA COMPLETA DEL ESTILO
+        // Como en tu otra ventana sí funcionó, usemos exactamente la misma lógica de búsqueda de recurso:
+        try {
+            String cssPath = getClass().getResource("/com/javafx/css/Alerts.css").toExternalForm();
+            dialogPane.getStylesheets().add(cssPath);
+        } catch (Exception e) {
+            try {
+                String cssPathAlt = getClass().getResource("/com/javafx/css/Alerts.css").toExternalForm();
+                dialogPane.getStylesheets().add(cssPathAlt);
+            } catch (Exception ex) {
+                // Si falla el archivo externo, le inyectamos estilos de emergencia directamente al panel
+                dialogPane.setStyle("-fx-background-color: #000000; -fx-border-color: #333333;");
+                contentLabel.setStyle("-fx-text-fill: #00FF00; -fx-font-family: 'Consolas'; -fx-font-size: 13px;");
+            }
+        }
+
+        dialogPane.setMinHeight(javafx.scene.layout.Region.USE_PREF_SIZE);
+        dialog.setResizable(true);
+        dialog.showAndWait();
     }
 }
